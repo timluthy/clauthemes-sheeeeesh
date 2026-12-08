@@ -1,0 +1,11 @@
+{
+  "name": "clauthemes-sheeeeesh",
+  "owner": { "name": "timluthy" },
+  "plugins": [
+    {
+      "name": "clauthemes",
+      "source": "./",
+      "description": "Themes for Claude desktop: ocean, paper, forest and dusk, switched with /clautheme"
+    }
+  ]
+}
