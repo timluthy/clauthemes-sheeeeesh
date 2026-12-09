@@ -1,16 +1,18 @@
 import type { ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
+import { MATRIX_SCENE_ID } from './matrix-scene.js'
 
-export type ThemeName = 'ocean' | 'paper' | 'forest' | 'dusk'
+export type ThemeName = 'ocean' | 'paper' | 'forest' | 'dusk' | 'matrix'
 
-export const THEME_NAMES: readonly ThemeName[] = ['ocean', 'paper', 'forest', 'dusk']
+export const THEME_NAMES: readonly ThemeName[] = ['ocean', 'paper', 'forest', 'dusk', 'matrix']
 
 export const DESCRIPTIONS: Record<ThemeName, string> = {
   ocean: 'cool blue-green, light and dark',
   paper: 'warm notebook paper, lamp-lit at night',
   forest: 'moss and pine, light and dark',
   dusk: 'a blurred mountain lake at dusk, purple and orange (dark only)',
+  matrix: 'black and green terminal, with falling 1s and 0s behind it (dark only, /clautheme rain off for plain black)',
 }
 
 const ocean = makeColors({
@@ -122,11 +124,31 @@ const dusk = makeColors({
   },
 })
 
+const matrix = makeColors({
+  label: 'Matrix',
+  only: 'dark',
+  roles: { accent: '#00e05a', danger: '#ff4d5e', success: '#a6ff4d', warning: '#ffc23d', pro: '#4de8d0' },
+  dark: {
+    gray: {
+      anchors: {
+        'surface-0': '#030805',
+        'surface-1': '#07100a',
+        'surface-2': '#0a150d',
+        'surface-3': '#0d1a10',
+        'text-primary': '#d6ffe0',
+        'text-secondary': '#9fe6b2',
+        'text-muted': '#6fc487',
+      },
+    },
+  },
+})
+
 export const PROBLEMS: Record<ThemeName, readonly string[]> = {
   ocean: ocean.problems,
   paper: paper.problems,
   forest: forest.problems,
   dusk: dusk.problems,
+  matrix: matrix.problems,
 }
 
 export const DUSK_SCENE_ID = 'dusk-lake'
@@ -139,7 +161,15 @@ export const LOOKS: Record<ThemeName, ThemeSetArgs> = {
     colors: dusk.theme,
     backdrop: { scene: DUSK_SCENE_ID, glass: { blur: 14, tint: '#1a1426', opacity: 0.62 } },
   },
+  matrix: {
+    colors: matrix.theme,
+    // Blur 0: the digits stay sharp behind the panels, only darkened.
+    backdrop: { scene: MATRIX_SCENE_ID, glass: { blur: 0, tint: '#030805', opacity: 0.7 } },
+  },
 }
+
+/** The matrix look with the falling digits turned off: plain black. */
+export const MATRIX_PLAIN: ThemeSetArgs = { colors: matrix.theme, backdrop: { color: '#030805' } }
 
 // A dusk sky over mountains, a still lake and pine silhouettes, softened by a
 // 2px blur. The sun glow breathes slowly; with reduced motion it rests lit.
