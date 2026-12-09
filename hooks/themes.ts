@@ -2,6 +2,7 @@ import type { ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
 import { MATRIX_SCENE_ID } from './matrix-scene.js'
+import { PHOTO_SCENE_ID } from './photo-scene.js'
 
 export type ThemeName = 'ocean' | 'paper' | 'forest' | 'dusk' | 'matrix'
 
@@ -12,7 +13,7 @@ export const DESCRIPTIONS: Record<ThemeName, string> = {
   paper: 'warm notebook paper, lamp-lit at night',
   forest: 'moss and pine, light and dark',
   dusk: 'a blurred mountain lake at dusk, purple and orange (dark only)',
-  matrix: 'black and green terminal, with falling 1s and 0s behind it (dark only, /clautheme rain off for plain black)',
+  matrix: 'black and green terminal, with falling 1s and 0s or your photo behind it (dark only, /clautheme bg rain|photo|off)',
 }
 
 const ocean = makeColors({
@@ -168,8 +169,20 @@ export const LOOKS: Record<ThemeName, ThemeSetArgs> = {
   },
 }
 
-/** The matrix look with the falling digits turned off: plain black. */
-export const MATRIX_PLAIN: ThemeSetArgs = { colors: matrix.theme, backdrop: { color: '#030805' } }
+/** What the matrix theme shows behind the chat. */
+export type MatrixBackground = 'rain' | 'photo' | 'off'
+
+export const MATRIX_BACKGROUNDS: readonly MatrixBackground[] = ['rain', 'photo', 'off']
+
+/** The matrix look for each background, all sharp with no blur. */
+export const MATRIX_LOOKS: Record<MatrixBackground, ThemeSetArgs> = {
+  rain: LOOKS.matrix,
+  photo: {
+    colors: matrix.theme,
+    backdrop: { scene: PHOTO_SCENE_ID, glass: { blur: 0, tint: '#030805', opacity: 0.6 } },
+  },
+  off: { colors: matrix.theme, backdrop: { color: '#030805' } },
+}
 
 // A dusk sky over mountains, a still lake and pine silhouettes, softened by a
 // 2px blur. The sun glow breathes slowly; with reduced motion it rests lit.

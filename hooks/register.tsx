@@ -1,16 +1,39 @@
 import type { EngineInterface, Register } from 'claude-code'
 
 import { MATRIX_SCENE, MATRIX_SCENE_ID } from './matrix-scene.js'
-import { DESCRIPTIONS, DUSK_SCENE, DUSK_SCENE_ID, LOOKS, MATRIX_PLAIN, PROBLEMS, THEME_NAMES } from './themes.js'
-import type { ThemeName } from './themes.js'
+import { PHOTO_SCENE, PHOTO_SCENE_ID } from './photo-scene.js'
+import {
+  DESCRIPTIONS,
+  DUSK_SCENE,
+  DUSK_SCENE_ID,
+  LOOKS,
+  MATRIX_BACKGROUNDS,
+  MATRIX_LOOKS,
+  PROBLEMS,
+  THEME_NAMES,
+} from './themes.js'
+import type { MatrixBackground, ThemeName } from './themes.js'
 
 const STORE_KEY = 'theme'
-const RAIN_KEY = 'rain'
+const BG_KEY = 'bg'
+// Before the photo there was only rain on or off, under this key.
+const OLD_RAIN_KEY = 'rain'
 const DEFAULT_THEME: ThemeName = 'matrix'
+const DEFAULT_BACKGROUND: MatrixBackground = 'photo'
 
-/** Whether the matrix theme shows its falling 1s and 0s: on unless turned off. */
-async function rainOn($: EngineInterface): Promise<boolean> {
-  return (await $.store.get(RAIN_KEY)) !== 'off'
+function isBackground(value: unknown): value is MatrixBackground {
+  return typeof value === 'string' && (MATRIX_BACKGROUNDS as readonly string[]).includes(value)
+}
+
+/** What the matrix theme shows behind the chat: the photo unless chosen otherwise. */
+async function background($: EngineInterface): Promise<MatrixBackground> {
+  const stored = await $.store.get(BG_KEY)
+
+  if (isBackground(stored)) {
+    return stored
+  }
+
+  return (await $.store.get(OLD_RAIN_KEY)) === 'off' ? 'off' : DEFAULT_BACKGROUND
 }
 
 function isThemeName(value: unknown): value is ThemeName {
@@ -23,7 +46,7 @@ async function apply($: EngineInterface, name: ThemeName): Promise<string | unde
   if (unpainted !== undefined) {
     $.ui.log(`clauthemes ${name}: ${unpainted}`)
   }
-  const look = name === 'matrix' && !(await rainOn($)) ? MATRIX_PLAIN : LOOKS[name]
+  const look = name === 'matrix' ? MATRIX_LOOKS[await background($)] : LOOKS[name]
   const set = await $.theme.set(look)
 
   return set.isDrawn ? undefined : set.reason
@@ -37,7 +60,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'clautheme',
-      description: `Switch theme: ${THEME_NAMES.join(', ')}, or off; rain on/off for the 1s and 0s`,
+      description: `Switch theme: ${THEME_NAMES.join(', ')}, or off; bg rain|photo|off for the background`,
     })
     const stored = await $.store.get(STORE_KEY)
 
@@ -54,28 +77,28 @@ export const register: Register = on => {
     const current = stored === 'off' ? undefined : isThemeName(stored) ? stored : DEFAULT_THEME
 
     if (wanted === '' || wanted === 'list') {
-      const rain = (await rainOn($)) ? 'on' : 'off'
-
       return {
-        text: `Themes (/clautheme <name> or /clautheme off):\n${listing(current)}\n\nBackground 1s and 0s (matrix theme): ${rain}. /clautheme rain on|off`,
+        text: `Themes (/clautheme <name> or /clautheme off):\n${listing(current)}\n\nMatrix background: ${await background($)}. /clautheme bg rain|photo|off`,
       }
     }
-    const rainArgs = wanted.split(/\s+/)
+    const [word, choice] = wanted.split(/\s+/)
 
-    if (rainArgs[0] === 'rain' || rainArgs[0] === 'bg') {
-      const turn = rainArgs[1] ?? ((await rainOn($)) ? 'off' : 'on')
+    if (word === 'bg' || word === 'rain' || word === 'photo') {
+      // `rain on|off` still works as before; `photo` alone picks the photo.
+      const picked =
+        word === 'photo' ? 'photo' : word === 'rain' ? (choice === 'off' ? 'off' : 'rain') : choice
 
-      if (turn !== 'on' && turn !== 'off') {
-        return { text: 'Use /clautheme rain on or /clautheme rain off.' }
+      if (!isBackground(picked)) {
+        return { text: 'Use /clautheme bg rain, /clautheme bg photo or /clautheme bg off.' }
       }
-      await $.store.set(RAIN_KEY, turn)
+      await $.store.set(BG_KEY, picked)
       if (current === 'matrix') {
         await apply($, 'matrix')
       }
 
       return {
         text:
-          `Background 1s and 0s: ${turn}.` +
+          `Matrix background: ${picked}.` +
           (current === 'matrix' ? '' : ' It shows with the matrix theme: /clautheme matrix'),
       }
     }
@@ -105,6 +128,9 @@ export const register: Register = on => {
     }
     const { Svg } = $.ui.resolve(e)
 
+    if (e.props.scene === PHOTO_SCENE_ID) {
+      return <Svg source={PHOTO_SCENE} alt="A green traced portrait with 1s and 0s falling behind it" isInteractive />
+    }
     if (e.props.scene === MATRIX_SCENE_ID) {
       return <Svg source={MATRIX_SCENE} alt="Columns of 1s and 0s falling slowly over black" isInteractive />
     }

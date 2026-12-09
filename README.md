@@ -22,7 +22,7 @@ A Claude Code mod with five looks for the Claude desktop and mobile apps, switch
 
 - `/clautheme` lists the themes and marks the current one.
 - `/clautheme ocean` (or `paper`, `forest`, `dusk`, `matrix`) switches theme. The choice is remembered across sessions.
-- `/clautheme rain off` turns the falling 1s and 0s off (plain black), `/clautheme rain on` brings them back. Remembered across sessions.
+- `/clautheme bg rain`, `bg photo` or `bg off` picks what the matrix theme shows behind the chat: the falling 1s and 0s, a traced photo pinned right with the 1s and 0s behind it, or plain black. Remembered across sessions. The traced photo isn't in this repo; `hooks/photo-scene.ts` says where to put one.
 - `/clautheme off` goes back to the app's own theme.
 
 The default theme is `matrix`. Themes draw in the desktop and mobile apps; the terminal keeps its own colors.
@@ -32,4 +32,5 @@ The default theme is `matrix`. Themes draw in the desktop and mobile apps; the t
 - `hooks/register.tsx`: sets the saved theme at session start, the `/clautheme` command, and draws the dusk and matrix scenes.
 - `hooks/themes.ts`: the five color sets and the dusk SVG scene.
 - `hooks/matrix-scene.ts`: the falling 1s and 0s SVG scene.
+- `hooks/photo-scene.ts`: the photo background, with a slot for a traced portrait.
 - `hooks/make-colors.js`: Claude Code's helper that turns a few colors into a full theme.
