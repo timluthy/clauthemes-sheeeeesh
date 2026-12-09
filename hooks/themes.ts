@@ -15,7 +15,7 @@ export const DESCRIPTIONS: Record<ThemeName, string> = {
   forest: 'moss and pine, light and dark',
   dusk: 'a blurred mountain lake at dusk, purple and orange (dark only)',
   matrix: 'black and green terminal, with falling 1s and 0s or your photo behind it (dark only, /clautheme bg rain|photo|off)',
-  foto: 'your photo as it is, in its own colors, with warm dark panels and no blur (dark only)',
+  foto: 'your photo, small and framed on the right, in its own colors, with warm dark panels and no blur (dark only)',
 }
 
 const ocean = makeColors({
@@ -192,7 +192,7 @@ export const LOOKS: Record<ThemeName, ThemeSetArgs> = {
   foto: {
     colors: foto.theme,
     // Blur 0: the photo stays sharp behind the panels, only darkened.
-    backdrop: { scene: FOTO_SCENE_ID, glass: { blur: 0, tint: '#15130f', opacity: 0.55 } },
+    backdrop: { scene: FOTO_SCENE_ID, glass: { blur: 0, tint: '#15130f', opacity: 0.35 } },
   },
 }
 
