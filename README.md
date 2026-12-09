@@ -9,7 +9,7 @@ A Claude Code mod with six looks for the Claude desktop and mobile apps, switche
 | `ocean` | cool blue-green, light and dark |
 | `paper` | warm notebook paper, lamp-lit at night |
 | `forest` | moss and pine, light and dark |
-| `dusk` | a softly blurred mountain lake at dusk with pine silhouettes, frosted panels, purple surfaces and orange highlights, and a slow sun glow (dark only, still when reduced motion is on) |
+| `dusk` | a sharp mountain lake at dusk with pine silhouettes, no blur, purple surfaces and orange highlights, and a slow sun glow (dark only, still when reduced motion is on) |
 | `matrix` | black and green, with columns of 1s and 0s falling slowly behind the chat, sharp with no blur (dark only, still when reduced motion is on) |
 | `foto` | a photo rebuilt pixel by pixel, small and framed on the right, sharp, in its own colors, with warm dark panels and no blur (dark only). The traced photo isn't in this repo: `hooks/foto-scene.ts` says where to put one |
 

@@ -13,7 +13,7 @@ export const DESCRIPTIONS: Record<ThemeName, string> = {
   ocean: 'cool blue-green, light and dark',
   paper: 'warm notebook paper, lamp-lit at night',
   forest: 'moss and pine, light and dark',
-  dusk: 'a blurred mountain lake at dusk, purple and orange (dark only)',
+  dusk: 'a mountain lake at dusk, purple and orange, sharp with no blur (dark only)',
   matrix: 'black and green terminal, with falling 1s and 0s or your photo behind it (dark only, /clautheme bg rain|photo|off)',
   foto: 'your photo, small and framed on the right, in its own colors, with warm dark panels and no blur (dark only)',
 }
@@ -182,7 +182,7 @@ export const LOOKS: Record<ThemeName, ThemeSetArgs> = {
   forest: { colors: forest.theme },
   dusk: {
     colors: dusk.theme,
-    backdrop: { scene: DUSK_SCENE_ID, glass: { blur: 14, tint: '#1a1426', opacity: 0.62 } },
+    backdrop: { scene: DUSK_SCENE_ID, glass: { blur: 0, tint: '#1a1426', opacity: 0.62 } },
   },
   matrix: {
     colors: matrix.theme,
@@ -211,8 +211,8 @@ export const MATRIX_LOOKS: Record<MatrixBackground, ThemeSetArgs> = {
   off: { colors: matrix.theme, backdrop: { color: '#030805' } },
 }
 
-// A dusk sky over mountains, a still lake and pine silhouettes, softened by a
-// 2px blur. The sun glow breathes slowly; with reduced motion it rests lit.
+// A dusk sky over mountains, a still lake and pine silhouettes, sharp with no
+// blur. The sun glow breathes slowly; with reduced motion it rests lit.
 export const DUSK_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
@@ -231,16 +231,13 @@ export const DUSK_SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 
 <stop offset="0.4" stop-color="#ff9e5a" stop-opacity="0.45"/>
 <stop offset="1" stop-color="#ff7a4a" stop-opacity="0"/>
 </radialGradient>
-<filter id="soft" x="-5%" y="-5%" width="110%" height="110%">
-<feGaussianBlur stdDeviation="2"/>
-</filter>
 </defs>
 <style>
 .glow { opacity: 0.85; transform-origin: 1120px 610px; animation: breathe 14s ease-in-out infinite; }
 @keyframes breathe { 0% { opacity: 0.75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } 100% { opacity: 0.75; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .glow { animation: none; opacity: 0.85; } }
 </style>
-<g filter="url(#soft)">
+<g>
 <!-- sky -->
 <rect width="1600" height="640" fill="url(#sky)"/>
 <!-- sun and glow -->
