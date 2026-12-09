@@ -2,11 +2,12 @@ import type { ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
 import { MATRIX_SCENE_ID } from './matrix-scene.js'
+import { FOTO_SCENE_ID } from './foto-scene.js'
 import { PHOTO_SCENE_ID } from './photo-scene.js'
 
-export type ThemeName = 'ocean' | 'paper' | 'forest' | 'dusk' | 'matrix'
+export type ThemeName = 'ocean' | 'paper' | 'forest' | 'dusk' | 'matrix' | 'foto'
 
-export const THEME_NAMES: readonly ThemeName[] = ['ocean', 'paper', 'forest', 'dusk', 'matrix']
+export const THEME_NAMES: readonly ThemeName[] = ['ocean', 'paper', 'forest', 'dusk', 'matrix', 'foto']
 
 export const DESCRIPTIONS: Record<ThemeName, string> = {
   ocean: 'cool blue-green, light and dark',
@@ -14,6 +15,7 @@ export const DESCRIPTIONS: Record<ThemeName, string> = {
   forest: 'moss and pine, light and dark',
   dusk: 'a blurred mountain lake at dusk, purple and orange (dark only)',
   matrix: 'black and green terminal, with falling 1s and 0s or your photo behind it (dark only, /clautheme bg rain|photo|off)',
+  foto: 'your photo as it is, in its own colors, with warm dark panels and no blur (dark only)',
 }
 
 const ocean = makeColors({
@@ -144,12 +146,32 @@ const matrix = makeColors({
   },
 })
 
+const foto = makeColors({
+  label: 'Foto',
+  only: 'dark',
+  roles: { accent: '#e0a080', danger: '#e0574f', success: '#7fbf6a', warning: '#e8b04a', pro: '#a98fd6' },
+  dark: {
+    gray: {
+      anchors: {
+        'surface-0': '#15130f',
+        'surface-1': '#1c1914',
+        'surface-2': '#221e18',
+        'surface-3': '#27221b',
+        'text-primary': '#f3ece4',
+        'text-secondary': '#d4c9bd',
+        'text-muted': '#b2a596',
+      },
+    },
+  },
+})
+
 export const PROBLEMS: Record<ThemeName, readonly string[]> = {
   ocean: ocean.problems,
   paper: paper.problems,
   forest: forest.problems,
   dusk: dusk.problems,
   matrix: matrix.problems,
+  foto: foto.problems,
 }
 
 export const DUSK_SCENE_ID = 'dusk-lake'
@@ -166,6 +188,11 @@ export const LOOKS: Record<ThemeName, ThemeSetArgs> = {
     colors: matrix.theme,
     // Blur 0: the digits stay sharp behind the panels, only darkened.
     backdrop: { scene: MATRIX_SCENE_ID, glass: { blur: 0, tint: '#030805', opacity: 0.7 } },
+  },
+  foto: {
+    colors: foto.theme,
+    // Blur 0: the photo stays sharp behind the panels, only darkened.
+    backdrop: { scene: FOTO_SCENE_ID, glass: { blur: 0, tint: '#15130f', opacity: 0.55 } },
   },
 }
 

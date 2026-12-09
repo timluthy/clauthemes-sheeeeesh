@@ -1,6 +1,7 @@
 import type { EngineInterface, Register } from 'claude-code'
 
 import { MATRIX_SCENE, MATRIX_SCENE_ID } from './matrix-scene.js'
+import { FOTO_SCENE, FOTO_SCENE_ID } from './foto-scene.js'
 import { PHOTO_SCENE, PHOTO_SCENE_ID } from './photo-scene.js'
 import {
   DESCRIPTIONS,
@@ -128,6 +129,9 @@ export const register: Register = on => {
     }
     const { Svg } = $.ui.resolve(e)
 
+    if (e.props.scene === FOTO_SCENE_ID) {
+      return <Svg source={FOTO_SCENE} alt="A portrait photo redrawn in flat color tones" isInteractive />
+    }
     if (e.props.scene === PHOTO_SCENE_ID) {
       return <Svg source={PHOTO_SCENE} alt="A green traced portrait with 1s and 0s falling behind it" isInteractive />
     }
